@@ -1,0 +1,31 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+var express_1 = __importDefault(require("express"));
+var user_router_1 = __importDefault(require("./routers/user.router"));
+var cors_1 = __importDefault(require("cors"));
+var mongoose_1 = __importDefault(require("mongoose"));
+var space_router_1 = __importDefault(require("./routers/space.router"));
+var reservation_router_1 = __importDefault(require("./routers/reservation.router"));
+var path_1 = __importDefault(require("path"));
+var review_router_1 = __importDefault(require("./routers/review.router"));
+var app = (0, express_1.default)();
+app.use((0, cors_1.default)());
+app.use(express_1.default.json({ limit: '10mb' }));
+app.use(express_1.default.urlencoded({ extended: true, limit: '10mb' }));
+app.use('/uploads', express_1.default.static(path_1.default.join(__dirname, '../uploads')));
+var router = express_1.default.Router();
+router.use('/users', user_router_1.default);
+router.use('/space', space_router_1.default);
+router.use('/reservations', reservation_router_1.default);
+router.use('/reviews', review_router_1.default);
+app.use('/', router);
+mongoose_1.default.connect('mongodb://127.0.0.1:27017/coworkinghub');
+var connection = mongoose_1.default.connection;
+connection.once('open', function () {
+    console.log('db connection ok');
+});
+app.get('/', function (req, res) { res.send("Hello world!"); });
+app.listen(4000, function () { return console.log("Express running on port 4000!"); });
