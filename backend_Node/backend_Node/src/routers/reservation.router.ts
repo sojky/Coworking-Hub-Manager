@@ -24,7 +24,10 @@ const authMiddleware = (req: express.Request, res: express.Response, next: expre
 };
 
 
-reservationRouter.route('/create').post(ctrl.createReservation);
+reservationRouter.route('/create').post(
+    authMiddleware,
+    (req, res) => new ReservationController().createReservation(req, res)
+);
 
 reservationRouter.route('/getMemberReservation/:memberId').get(
     (req, res) => new ReservationController().getMemberReservations(req, res)

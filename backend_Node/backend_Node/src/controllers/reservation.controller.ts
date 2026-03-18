@@ -5,7 +5,13 @@ export class ReservationController {
     
     createReservation = async (req: express.Request, res: express.Response) => {
         try {
-            const newReservation = new Reservation(req.body);
+            // Automatski postavi memberId iz autentifikovanog korisnika
+            const reservationData = {
+                ...req.body,
+                memberId: (req as any).user?.id || (req as any).user?.userId
+            };
+            
+            const newReservation = new Reservation(reservationData);
             await newReservation.save();
             res.status(201).json(newReservation);
         } catch (err) {
