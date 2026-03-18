@@ -5,6 +5,7 @@ const OfficeSchema = new Schema({
     numberOfDesks: { type: Number, required: true }
 }, { _id: false });
 
+
 const ConferenceRoomSchema = new Schema({
     name: { type: String, required: true },
     equipment: { type: String, required: true }

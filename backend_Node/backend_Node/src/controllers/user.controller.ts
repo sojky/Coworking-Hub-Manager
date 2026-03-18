@@ -265,4 +265,46 @@ getUser = async (req: express.Request, res: express.Response) => {
     res.status(500).json({ error: 'Greška na serveru.' });
   }
 };
+
+updateUserStatus = async (req: express.Request, res: express.Response) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    if (!['active', 'pending', 'rejected'].includes(status)) {
+      return res.status(400).json({ error: 'Nevazeci status.' });
+    }
+    const updated = await User.findByIdAndUpdate(id, { status }, { new: true }).select('-password');
+    if (!updated) return res.status(404).json({ error: 'Korisnik nije pronadjen.' });
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ error: 'Greska na serveru.' });
+  }
+};
+ 
+adminUpdateUser = async (req: express.Request, res: express.Response) => {
+  try {
+    const { id } = req.params;
+    const { firstName, lastName, email, phone, role, status } = req.body;
+    const updated = await User.findByIdAndUpdate(
+      id,
+      { firstName, lastName, email, phone, role, status },
+      { new: true }
+    ).select('-password');
+    if (!updated) return res.status(404).json({ error: 'Korisnik nije pronadjen.' });
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ error: 'Greska na serveru.' });
+  }
+};
+ 
+deleteUser = async (req: express.Request, res: express.Response) => {
+  try {
+    const { id } = req.params;
+    await User.findByIdAndDelete(id);
+    res.json({ message: 'Korisnik obrisan.' });
+  } catch (err) {
+    res.status(500).json({ error: 'Greska na serveru.' });
+  }
+};
+ 
 }

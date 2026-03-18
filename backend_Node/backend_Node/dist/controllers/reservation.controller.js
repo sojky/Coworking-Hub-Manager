@@ -1,4 +1,37 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -106,6 +139,210 @@ var ReservationController = /** @class */ (function () {
                         res.status(500).json({ error: 'Greška pri dohvatanju rezervacija prostora.' });
                         return [3 /*break*/, 3];
                     case 3: return [2 /*return*/];
+                }
+            });
+        }); };
+        this.confirmOrNoShow = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var _a, reservationId, action, Reservation_1, reservation, now, start, diffMin, Penalty, Space, penaltyCount, space, isBanned, err_3;
+            return __generator(this, function (_b) {
+                switch (_b.label) {
+                    case 0:
+                        _b.trys.push([0, 10, , 11]);
+                        _a = req.body, reservationId = _a.reservationId, action = _a.action;
+                        if (!['confirmed', 'no_show'].includes(action)) {
+                            return [2 /*return*/, res.status(400).json({ error: 'Nevažeća akcija.' })];
+                        }
+                        return [4 /*yield*/, Promise.resolve().then(function () { return __importStar(require('../models/reservation')); })];
+                    case 1:
+                        Reservation_1 = (_b.sent()).default;
+                        return [4 /*yield*/, Reservation_1.findById(reservationId)];
+                    case 2:
+                        reservation = _b.sent();
+                        if (!reservation)
+                            return [2 /*return*/, res.status(404).json({ error: 'Rezervacija nije pronađena.' })];
+                        now = new Date();
+                        start = new Date(reservation.from);
+                        diffMin = (now.getTime() - start.getTime()) / 60000;
+                        if (diffMin < 10) {
+                            return [2 /*return*/, res.status(400).json({ error: 'Termin mora biti počeo pre najmanje 10 minuta.' })];
+                        }
+                        // Ažuriraj status rezervacije
+                        reservation.status = action;
+                        return [4 /*yield*/, reservation.save()];
+                    case 3:
+                        _b.sent();
+                        if (!(action === 'no_show')) return [3 /*break*/, 9];
+                        return [4 /*yield*/, Promise.resolve().then(function () { return __importStar(require('../models/penalty')); })];
+                    case 4:
+                        Penalty = (_b.sent()).default;
+                        return [4 /*yield*/, Promise.resolve().then(function () { return __importStar(require('../models/space')); })];
+                    case 5:
+                        Space = (_b.sent()).default;
+                        // Kreiraj penalty zapis
+                        return [4 /*yield*/, Penalty.create({
+                                memberId: reservation.memberId,
+                                spaceId: reservation.spaceId,
+                                reservationId: reservation._id
+                            })];
+                    case 6:
+                        // Kreiraj penalty zapis
+                        _b.sent();
+                        return [4 /*yield*/, Penalty.countDocuments({
+                                memberId: reservation.memberId,
+                                spaceId: reservation.spaceId
+                            })];
+                    case 7:
+                        penaltyCount = _b.sent();
+                        return [4 /*yield*/, Space.findById(reservation.spaceId)];
+                    case 8:
+                        space = _b.sent();
+                        if (!space)
+                            return [2 /*return*/, res.json({ reservation: reservation, banned: false })];
+                        isBanned = penaltyCount >= space.penaltyLimit;
+                        return [2 /*return*/, res.json({
+                                reservation: reservation,
+                                banned: isBanned,
+                                penaltyCount: penaltyCount,
+                                penaltyLimit: space.penaltyLimit,
+                                message: isBanned
+                                    ? "\u010Clan je dostigao ".concat(penaltyCount, "/").concat(space.penaltyLimit, " penala i vi\u0161e ne mo\u017Ee koristiti prostor \"").concat(space.name, "\".")
+                                    : "Penal dodat. Trenutno: ".concat(penaltyCount, "/").concat(space.penaltyLimit, ".")
+                            })];
+                    case 9:
+                        // Ako je confirmed — samo vrati rezultat
+                        res.json({ reservation: reservation, banned: false });
+                        return [3 /*break*/, 11];
+                    case 10:
+                        err_3 = _b.sent();
+                        console.error('confirmOrNoShow error:', err_3);
+                        res.status(500).json({ error: 'Greška na serveru.' });
+                        return [3 /*break*/, 11];
+                    case 11: return [2 /*return*/];
+                }
+            });
+        }); };
+        this.isMemberBanned = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var _a, memberId, spaceId, Penalty, Space, space, penaltyCount, isBanned, err_4;
+            return __generator(this, function (_b) {
+                switch (_b.label) {
+                    case 0:
+                        _b.trys.push([0, 5, , 6]);
+                        _a = req.params, memberId = _a.memberId, spaceId = _a.spaceId;
+                        return [4 /*yield*/, Promise.resolve().then(function () { return __importStar(require('../models/penalty')); })];
+                    case 1:
+                        Penalty = (_b.sent()).default;
+                        return [4 /*yield*/, Promise.resolve().then(function () { return __importStar(require('../models/space')); })];
+                    case 2:
+                        Space = (_b.sent()).default;
+                        return [4 /*yield*/, Space.findById(spaceId)];
+                    case 3:
+                        space = _b.sent();
+                        if (!space)
+                            return [2 /*return*/, res.status(404).json({ error: 'Prostor nije pronađen.' })];
+                        return [4 /*yield*/, Penalty.countDocuments({ memberId: memberId, spaceId: spaceId })];
+                    case 4:
+                        penaltyCount = _b.sent();
+                        isBanned = penaltyCount >= space.penaltyLimit;
+                        res.json({ isBanned: isBanned, penaltyCount: penaltyCount, penaltyLimit: space.penaltyLimit });
+                        return [3 /*break*/, 6];
+                    case 5:
+                        err_4 = _b.sent();
+                        res.status(500).json({ error: 'Greška na serveru.' });
+                        return [3 /*break*/, 6];
+                    case 6: return [2 /*return*/];
+                }
+            });
+        }); };
+        this.getManagerReservations = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var managerId, Space, spaces, spaceIds, Reservation_2, reservations, err_5;
+            var _a;
+            return __generator(this, function (_b) {
+                switch (_b.label) {
+                    case 0:
+                        _b.trys.push([0, 5, , 6]);
+                        managerId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.id;
+                        if (!managerId)
+                            return [2 /*return*/, res.status(401).json({ error: 'Nije autorizovan.' })];
+                        return [4 /*yield*/, Promise.resolve().then(function () { return __importStar(require('../models/space')); })];
+                    case 1:
+                        Space = (_b.sent()).default;
+                        return [4 /*yield*/, Space.find({ managerId: managerId })];
+                    case 2:
+                        spaces = _b.sent();
+                        spaceIds = spaces.map(function (s) { return s._id; });
+                        return [4 /*yield*/, Promise.resolve().then(function () { return __importStar(require('../models/reservation')); })];
+                    case 3:
+                        Reservation_2 = (_b.sent()).default;
+                        return [4 /*yield*/, Reservation_2.find({ spaceId: { $in: spaceIds } })
+                                .sort({ from: 1 })];
+                    case 4:
+                        reservations = _b.sent();
+                        res.json(reservations);
+                        return [3 /*break*/, 6];
+                    case 5:
+                        err_5 = _b.sent();
+                        res.status(500).json({ error: 'Greška na serveru.' });
+                        return [3 /*break*/, 6];
+                    case 6: return [2 /*return*/];
+                }
+            });
+        }); };
+        this.moveReservation = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var _a, reservationId, from, to, managerId, Reservation_3, Space, reservation, space, newFrom, newTo, conflict, updated, err_6;
+            var _b;
+            return __generator(this, function (_c) {
+                switch (_c.label) {
+                    case 0:
+                        _c.trys.push([0, 7, , 8]);
+                        _a = req.body, reservationId = _a.reservationId, from = _a.from, to = _a.to;
+                        managerId = (_b = req.user) === null || _b === void 0 ? void 0 : _b.id;
+                        return [4 /*yield*/, Promise.resolve().then(function () { return __importStar(require('../models/reservation')); })];
+                    case 1:
+                        Reservation_3 = (_c.sent()).default;
+                        return [4 /*yield*/, Promise.resolve().then(function () { return __importStar(require('../models/space')); })];
+                    case 2:
+                        Space = (_c.sent()).default;
+                        return [4 /*yield*/, Reservation_3.findById(reservationId)];
+                    case 3:
+                        reservation = _c.sent();
+                        if (!reservation)
+                            return [2 /*return*/, res.status(404).json({ error: 'Rezervacija nije pronađena.' })];
+                        return [4 /*yield*/, Space.findOne({ _id: reservation.spaceId, managerId: managerId })];
+                    case 4:
+                        space = _c.sent();
+                        if (!space)
+                            return [2 /*return*/, res.status(403).json({ error: 'Nemate pravo da menjate ovu rezervaciju.' })];
+                        // Ne moze se pomerati otkazana ili prosla
+                        if (reservation.status === 'cancelled') {
+                            return [2 /*return*/, res.status(400).json({ error: 'Otkazana rezervacija ne može biti pomerena.' })];
+                        }
+                        newFrom = new Date(from);
+                        newTo = new Date(to);
+                        return [4 /*yield*/, Reservation_3.findOne({
+                                _id: { $ne: reservationId },
+                                spaceId: reservation.spaceId,
+                                elementName: reservation.elementName,
+                                elementType: reservation.elementType,
+                                status: { $ne: 'cancelled' },
+                                from: { $lt: newTo },
+                                to: { $gt: newFrom }
+                            })];
+                    case 5:
+                        conflict = _c.sent();
+                        if (conflict) {
+                            return [2 /*return*/, res.status(400).json({ error: 'Odabrani termin se preklapa sa postojećom rezervacijom.' })];
+                        }
+                        return [4 /*yield*/, Reservation_3.findByIdAndUpdate(reservationId, { from: newFrom, to: newTo }, { new: true })];
+                    case 6:
+                        updated = _c.sent();
+                        res.json(updated);
+                        return [3 /*break*/, 8];
+                    case 7:
+                        err_6 = _c.sent();
+                        console.error('moveReservation error:', err_6);
+                        res.status(500).json({ error: 'Greška na serveru.' });
+                        return [3 /*break*/, 8];
+                    case 8: return [2 /*return*/];
                 }
             });
         }); };

@@ -378,6 +378,75 @@ var UserController = /** @class */ (function () {
                 }
             });
         }); };
+        this.updateUserStatus = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var id, status_1, updated, err_6;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        _a.trys.push([0, 2, , 3]);
+                        id = req.params.id;
+                        status_1 = req.body.status;
+                        if (!['active', 'pending', 'rejected'].includes(status_1)) {
+                            return [2 /*return*/, res.status(400).json({ error: 'Nevazeci status.' })];
+                        }
+                        return [4 /*yield*/, users_1.default.findByIdAndUpdate(id, { status: status_1 }, { new: true }).select('-password')];
+                    case 1:
+                        updated = _a.sent();
+                        if (!updated)
+                            return [2 /*return*/, res.status(404).json({ error: 'Korisnik nije pronadjen.' })];
+                        res.json(updated);
+                        return [3 /*break*/, 3];
+                    case 2:
+                        err_6 = _a.sent();
+                        res.status(500).json({ error: 'Greska na serveru.' });
+                        return [3 /*break*/, 3];
+                    case 3: return [2 /*return*/];
+                }
+            });
+        }); };
+        this.adminUpdateUser = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var id, _a, firstName, lastName, email, phone, role, status_2, updated, err_7;
+            return __generator(this, function (_b) {
+                switch (_b.label) {
+                    case 0:
+                        _b.trys.push([0, 2, , 3]);
+                        id = req.params.id;
+                        _a = req.body, firstName = _a.firstName, lastName = _a.lastName, email = _a.email, phone = _a.phone, role = _a.role, status_2 = _a.status;
+                        return [4 /*yield*/, users_1.default.findByIdAndUpdate(id, { firstName: firstName, lastName: lastName, email: email, phone: phone, role: role, status: status_2 }, { new: true }).select('-password')];
+                    case 1:
+                        updated = _b.sent();
+                        if (!updated)
+                            return [2 /*return*/, res.status(404).json({ error: 'Korisnik nije pronadjen.' })];
+                        res.json(updated);
+                        return [3 /*break*/, 3];
+                    case 2:
+                        err_7 = _b.sent();
+                        res.status(500).json({ error: 'Greska na serveru.' });
+                        return [3 /*break*/, 3];
+                    case 3: return [2 /*return*/];
+                }
+            });
+        }); };
+        this.deleteUser = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var id, err_8;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        _a.trys.push([0, 2, , 3]);
+                        id = req.params.id;
+                        return [4 /*yield*/, users_1.default.findByIdAndDelete(id)];
+                    case 1:
+                        _a.sent();
+                        res.json({ message: 'Korisnik obrisan.' });
+                        return [3 /*break*/, 3];
+                    case 2:
+                        err_8 = _a.sent();
+                        res.status(500).json({ error: 'Greska na serveru.' });
+                        return [3 /*break*/, 3];
+                    case 3: return [2 /*return*/];
+                }
+            });
+        }); };
     }
     return UserController;
 }());
