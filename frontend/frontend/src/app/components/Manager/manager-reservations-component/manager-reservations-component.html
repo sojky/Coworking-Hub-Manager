@@ -1,0 +1,86 @@
+<div class="res-page">
+
+  <div class="page-header">
+    <h1 class="page-title">Rezervacije</h1>
+    <p class="page-sub">Pregled svih rezervacija u vašim prostorima</p>
+  </div>
+
+  @if (banMsg) {
+    <div class="ban-msg">
+      ⚠️ {{ banMsg }}
+      <button class="ban-close" (click)="banMsg=''">✕</button>
+    </div>
+  }
+
+  <div class="filter-tabs">
+    <button class="tab" [class.active]="activeFilter==='all'"       (click)="setFilter('all')">Sve</button>
+    <button class="tab" [class.active]="activeFilter==='pending'"   (click)="setFilter('pending')">Na čekanju</button>
+    <button class="tab" [class.active]="activeFilter==='confirmed'" (click)="setFilter('confirmed')">Potvrđene</button>
+    <button class="tab" [class.active]="activeFilter==='no_show'"   (click)="setFilter('no_show')">Nije se pojavio</button>
+    <button class="tab" [class.active]="activeFilter==='cancelled'" (click)="setFilter('cancelled')">Otkazane</button>
+  </div>
+
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Učitavanje rezervacija...</p>
+    </div>
+  } @else {
+    @if (filtered.length > 0) {
+      <div class="table-wrap">
+        <table class="rez-table">
+          <thead>
+            <tr>
+              <th>Prostor</th>
+              <th>Grad</th>
+              <th>Član</th>
+              <th>Tip / Naziv</th>
+              <th>Od</th>
+              <th>Do</th>
+              <th>Status</th>
+              <th>Akcija</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (rez of filtered; track rez._id) {
+              <tr [class]="'row-' + rez.status">
+                <td class="bold-cell">{{ getSpaceName(rez.spaceId) }}</td>
+                <td>{{ getSpaceCity(rez.spaceId) }}</td>
+                <td class="mono-cell">{{ getMemberName(rez.memberId) }}</td>
+                <td>
+                  <span class="type-chip">{{ rez.elementType }}</span>
+                  <span class="element-name">{{ rez.elementName }}</span>
+                </td>
+                <td class="date-cell">{{ rez.from | date:'dd.MM.yyyy. HH:mm' : 'UTC' }}</td>
+                <td class="date-cell">{{ rez.to | date:'dd.MM.yyyy. HH:mm' : 'UTC' }}</td>
+                <td>
+                  <span class="status-chip" [class]="'status-' + rez.status">
+                    {{ statusLabel(rez.status) }}
+                  </span>
+                </td>
+                <td class="action-cell">
+                  @if (canAct(rez)) {
+                    <button class="btn-confirm" (click)="confirm(rez)">✓ Potvrdi</button>
+                    <button class="btn-noshow" (click)="noShow(rez)">✗ Odjavi</button>
+                  } @else if (isPending(rez)) {
+                    <span class="waiting-hint">
+                      ⏱ {{ 10 - minutesSinceStart(rez) }} min
+                    </span>
+                  } @else {
+                    <span class="done-mark">—</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <span class="empty-icon">📋</span>
+        <p>Nema rezervacija za izabrani filter</p>
+      </div>
+    }
+  }
+
+</div>

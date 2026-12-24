@@ -24,14 +24,12 @@ var authMiddleware = function (req, res, next) {
         res.status(401).json({ error: 'Nevažeći token.' });
     }
 };
-reservationRouter.route('/create').post(ctrl.createReservation);
+reservationRouter.route('/create').post(authMiddleware, function (req, res) { return new reservation_controller_1.ReservationController().createReservation(req, res); });
 reservationRouter.route('/getMemberReservation/:memberId').get(function (req, res) { return new reservation_controller_1.ReservationController().getMemberReservations(req, res); });
 reservationRouter.route('/updateReservation').put(function (req, res) { return new reservation_controller_1.ReservationController().updateReservation(req, res); });
 reservationRouter.route('/getSpaceReservations/:spaceId').get(function (req, res) { return new reservation_controller_1.ReservationController().getSpaceReservations(req, res); });
 reservationRouter.route('/confirmOrNoShow').put(authMiddleware, function (req, res) { return new reservation_controller_1.ReservationController().confirmOrNoShow(req, res); });
-// Provera bana (koristi member strana pre rezervacije)
 reservationRouter.route('/isBanned/:memberId/:spaceId').get(authMiddleware, function (req, res) { return new reservation_controller_1.ReservationController().isMemberBanned(req, res); });
-// Sve rezervacije menadžerovih prostora
 reservationRouter.route('/getManagerReservations').get(authMiddleware, function (req, res) { return new reservation_controller_1.ReservationController().getManagerReservations(req, res); });
 reservationRouter.route('/move').put(authMiddleware, function (req, res) { return new reservation_controller_1.ReservationController().moveReservation(req, res); });
 exports.default = reservationRouter;

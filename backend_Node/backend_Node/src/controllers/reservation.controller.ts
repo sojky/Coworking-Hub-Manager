@@ -3,21 +3,55 @@ import express from 'express';
 
 export class ReservationController {
     
-    createReservation = async (req: express.Request, res: express.Response) => {
-        try {
-            // Automatski postavi memberId iz autentifikovanog korisnika
-            const reservationData = {
-                ...req.body,
-                memberId: (req as any).user?.id || (req as any).user?.userId
-            };
-            
-            const newReservation = new Reservation(reservationData);
-            await newReservation.save();
-            res.status(201).json(newReservation);
-        } catch (err) {
-            res.status(400).json({ error: 'Neuspešna rezervacija', details: err });
-        }
+createReservation = async (req: express.Request, res: express.Response) => {
+  try {
+    const { _id, ...data } = req.body;
+
+    const memberId = (req as any).user?.id;
+    if (!memberId) {
+      return res.status(401).json({ error: 'Korisnik nije autentifikovan.' });
     }
+    
+    const spaceId  = data.spaceId;
+    if (!spaceId) {
+      return res.status(400).json({ error: 'Prostor nije naveden.' });
+    }
+
+    const Penalty = (await import('../models/penalty')).default;
+    const Space   = (await import('../models/space')).default;
+
+    const space = await Space.findById(spaceId);
+    if (!space) return res.status(404).json({ error: 'Prostor nije pronađen.' });
+
+    const penaltyCount = await Penalty.countDocuments({ memberId: memberId.toString(), spaceId: spaceId.toString() });
+    if (penaltyCount >= space.penaltyLimit) {
+      return res.status(403).json({
+        error: `Nije moguće rezervisati "${space.name}". Dostigli ste maksimalan broj penala (${penaltyCount}/${space.penaltyLimit}).`,
+        banned: true,
+        penaltyCount,
+        penaltyLimit: space.penaltyLimit
+      });
+    }
+
+    const reservationData = {
+      ...data,
+      memberId,
+      status: data.status || 'pending',
+      createdAt: data.createdAt || new Date()
+    };
+
+    const newReservation = new Reservation(reservationData);
+    await newReservation.save();
+
+    res.status(201).json(newReservation);
+  } catch (err: any) {
+    console.error('Greška pri čuvanju rezervacije:', err);
+    res.status(400).json({
+      error: 'Neuspešna rezervacija',
+      details: err.message || err
+    });
+  }
+}
 
     getMemberReservations = async (req: express.Request, res: express.Response) => {
         try {
@@ -60,7 +94,6 @@ export class ReservationController {
     const reservation = await Reservation.findById(reservationId);
     if (!reservation) return res.status(404).json({ error: 'Rezervacija nije pronađena.' });
  
-    // Provera: termin mora biti počeo pre najmanje 10 minuta
     const now = new Date();
     const start = new Date(reservation.from);
     const diffMin = (now.getTime() - start.getTime()) / 60000;
@@ -68,29 +101,24 @@ export class ReservationController {
       return res.status(400).json({ error: 'Termin mora biti počeo pre najmanje 10 minuta.' });
     }
  
-    // Ažuriraj status rezervacije
     reservation.status = action;
     await reservation.save();
  
-    // Ako je no_show — kreiraj penalty i proveri ban
     if (action === 'no_show') {
       const Penalty = (await import('../models/penalty')).default;
       const Space   = (await import('../models/space')).default;
  
-      // Kreiraj penalty zapis
       await Penalty.create({
         memberId:      reservation.memberId,
         spaceId:       reservation.spaceId,
         reservationId: reservation._id
       });
  
-      // Prebroj ukupne penale za ovog clana u ovom prostoru
       const penaltyCount = await Penalty.countDocuments({
         memberId: reservation.memberId,
         spaceId:  reservation.spaceId
       });
  
-      // Uzmi penaltyLimit prostora
       const space = await Space.findById(reservation.spaceId);
       if (!space) return res.json({ reservation, banned: false });
  
@@ -107,7 +135,6 @@ export class ReservationController {
       });
     }
  
-    // Ako je confirmed — samo vrati rezultat
     res.json({ reservation, banned: false });
  
   } catch (err) {
@@ -140,12 +167,10 @@ getManagerReservations = async (req: express.Request, res: express.Response) => 
     const managerId = (req as any).user?.id;
     if (!managerId) return res.status(401).json({ error: 'Nije autorizovan.' });
  
-    // Nadjimo sve prostore tog menadzera
     const Space = (await import('../models/space')).default;
     const spaces = await Space.find({ managerId });
     const spaceIds = spaces.map((s: any) => s._id);
  
-    // Sve rezervacije za te prostore
     const Reservation = (await import('../models/reservation')).default;
     const reservations = await Reservation.find({ spaceId: { $in: spaceIds } })
       .sort({ from: 1 });
@@ -167,11 +192,9 @@ moveReservation = async (req: express.Request, res: express.Response) => {
     const reservation = await Reservation.findById(reservationId);
     if (!reservation) return res.status(404).json({ error: 'Rezervacija nije pronađena.' });
  
-    // Proveri da je prostor od ovog menadzera
     const space = await Space.findOne({ _id: reservation.spaceId, managerId });
     if (!space) return res.status(403).json({ error: 'Nemate pravo da menjate ovu rezervaciju.' });
  
-    // Ne moze se pomerati otkazana ili prosla
     if (reservation.status === 'cancelled') {
       return res.status(400).json({ error: 'Otkazana rezervacija ne može biti pomerena.' });
     }
@@ -179,7 +202,6 @@ moveReservation = async (req: express.Request, res: express.Response) => {
     const newFrom = new Date(from);
     const newTo   = new Date(to);
  
-    // Proveri da nema preklapanja sa drugim rezervacijama
     const conflict = await Reservation.findOne({
       _id:         { $ne: reservationId },
       spaceId:     reservation.spaceId,

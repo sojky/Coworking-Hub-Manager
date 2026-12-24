@@ -1,0 +1,102 @@
+<div class="admin-page">
+
+  <div class="page-header">
+    <h1 class="page-title">Upravljanje prostorima</h1>
+    <p class="page-sub">Odobravanje novih i pregled svih prostora</p>
+  </div>
+
+  <div class="tabs-row">
+    <button class="tab" [class.active]="activeTab==='pending'" (click)="activeTab='pending'">
+      Na čekanju
+      @if (pending.length > 0) {
+        <span class="tab-count pending">{{ pending.length }}</span>
+      }
+    </button>
+    <button class="tab" [class.active]="activeTab==='all'" (click)="activeTab='all'">
+      Svi prostori <span class="tab-count">{{ spaces.length }}</span>
+    </button>
+  </div>
+
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner"></div><p>Učitavanje...</p>
+    </div>
+  } @else {
+    <div class="spaces-grid">
+      @for (space of displayed; track space._id) {
+        <div class="space-card" [class.pending-card]="!space.isApproved">
+
+          <div class="card-header">
+            <div>
+              <div class="space-name">{{ space.name }}</div>
+              <div class="space-meta">{{ space.city }} · {{ space.address }}</div>
+              <div class="space-company">{{ space.companyName }}</div>
+            </div>
+            @if (space.isApproved) {
+              <span class="approved-badge">✓ Odobren</span>
+            } @else {
+              <span class="pending-badge">Na čekanju</span>
+            }
+          </div>
+
+          <div class="card-stats">
+            <div class="stat">
+              <span class="stat-val">{{ space.openSpace?.numberOfDesks ?? 0 }}</span>
+              <span class="stat-lbl">Open space</span>
+            </div>
+            <div class="stat">
+              <span class="stat-val">{{ space.offices?.length ?? 0 }}</span>
+              <span class="stat-lbl">Kancelarija</span>
+            </div>
+            <div class="stat">
+              <span class="stat-val">{{ space.conferenceRooms?.length ?? 0 }}</span>
+              <span class="stat-lbl">Sala</span>
+            </div>
+            <div class="stat">
+              <span class="stat-val">{{ space.pricePerHour | number }}</span>
+              <span class="stat-lbl">RSD/h</span>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            @if (!space.isApproved) {
+              <button class="btn-approve" (click)="approve(space)">
+                ✓ Odobri prostor
+              </button>
+            }
+            <button class="btn-delete" (click)="confirmDelete(space._id)">
+              Obriši
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-state">
+          <span>🏢</span>
+          @if (activeTab === 'pending') {
+            <p>Nema prostora na čekanju</p>
+          } @else {
+            <p>Nema prostora</p>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (deletingSpaceId) {
+  <div class="modal-overlay" (click)="cancelDelete()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Potvrda brisanja</h3>
+        <button class="modal-close" (click)="cancelDelete()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text">Da li ste sigurni da želite da obrišete ovaj prostor?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-del-confirm" (click)="deleteSpace()">Obriši</button>
+        <button class="btn-cancel" (click)="cancelDelete()">Otkaži</button>
+      </div>
+    </div>
+  </div>
+}

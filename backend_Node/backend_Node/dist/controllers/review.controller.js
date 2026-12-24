@@ -46,7 +46,6 @@ var space_1 = __importDefault(require("../models/space"));
 var ReviewController = /** @class */ (function () {
     function ReviewController() {
         var _this = this;
-        // Dohvati poslednjih 10 recenzija za prostor
         this.getSpaceReviews = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
             var reviews, err_1;
             return __generator(this, function (_a) {
@@ -68,7 +67,6 @@ var ReviewController = /** @class */ (function () {
                 }
             });
         }); };
-        // Dodaj recenziju (lajk/dislajk + komentar)
         this.addReview = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
             var _a, memberId, memberUsername, spaceId, type, comment, confirmedReservations, existingReviews, review, inc, err_2;
             return __generator(this, function (_b) {
@@ -114,7 +112,6 @@ var ReviewController = /** @class */ (function () {
                 }
             });
         }); };
-        // Koliko recenzija clan moze jos da ostavi za ovaj prostor
         this.getMemberReviewStatus = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
             var _a, memberId, spaceId, confirmedCount, reviewCount, err_3;
             return __generator(this, function (_b) {

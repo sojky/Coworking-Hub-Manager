@@ -1,0 +1,113 @@
+<div class="report-page">
+
+  <div class="page-header">
+    <h1 class="page-title">Izveštaj o popunjenosti</h1>
+    <p class="page-sub">Generišite mesečni PDF izveštaj za vaše prostore</p>
+  </div>
+
+  <div class="picker-card">
+    <div class="picker-row">
+      <div class="picker-field">
+        <label class="picker-label">Mesec</label>
+        <select class="sel" [(ngModel)]="selectedMonth">
+          @for (m of monthOptions; track m.value) {
+            <option [value]="m.value">{{ m.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="picker-field">
+        <label class="picker-label">Godina</label>
+        <select class="sel" [(ngModel)]="selectedYear">
+          @for (y of yearOptions; track y) {
+            <option [value]="y">{{ y }}</option>
+          }
+        </select>
+      </div>
+      <button class="btn-generate" (click)="generate()" [disabled]="loading || isFutureMonth">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        @if (!loading) {
+          <span>Generiši izveštaj</span>
+        } @else {
+          <span>Učitavanje...</span>
+        }
+      </button>
+    </div>
+    @if (isFutureMonth) {
+      <p class="future-warn">⚠️ Nije moguće generisati izveštaj za budući mesec.</p>
+    }
+    @if (errorMsg) {
+      <p class="msg-error">{{ errorMsg }}</p>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Generisanje izveštaja...</p>
+    </div>
+  }
+
+  @if (generated && !loading) {
+    <div class="pdf-bar">
+      <span class="report-period">{{ selectedMonthLabel }} {{ selectedYear }}</span>
+      <button class="btn-pdf" (click)="downloadPdf()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Preuzmi PDF
+      </button>
+    </div>
+
+    <div class="space-reports">
+      @for (sr of report; track sr.space._id) {
+        <div class="space-card">
+          <div class="space-header">
+            <div class="space-info">
+              <h2 class="space-name">{{ sr.space.name }}</h2>
+              <span class="space-meta">{{ sr.space.city }} · {{ sr.space.address }}</span>
+            </div>
+            <div class="overall-badge" [style.background]="barColor(sr.overallPercentage) + '22'"
+                 [style.color]="barColor(sr.overallPercentage)" [style.border-color]="barColor(sr.overallPercentage) + '44'">
+              {{ sr.overallPercentage }}% ukupno
+            </div>
+          </div>
+
+          <div class="elements-table">
+            <div class="el-header">
+              <span>Element</span>
+              <span>Tip</span>
+              <span class="right">Zauzeto (h)</span>
+              <span class="right">Ukupno (h)</span>
+              <span>Popunjenost</span>
+            </div>
+
+            @for (el of sr.elements; track el.name) {
+              <div class="el-row">
+                <span class="el-name">{{ el.name }}</span>
+                <span class="el-type-chip">{{ elementTypeLabel(el.type) }}</span>
+                <span class="right">{{ el.occupiedSlots }}</span>
+                <span class="right muted">{{ el.totalSlots }}</span>
+                <span class="el-bar-col">
+                  <div class="bar-wrap">
+                    <div class="bar-fill" [style.width.%]="el.percentage" [style.background]="barColor(el.percentage)"></div>
+                  </div>
+                  <span class="bar-pct" [style.color]="barColor(el.percentage)">{{ el.percentage }}%</span>
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-state">
+          <span>📊</span>
+          <p>Nema podataka za izabrani mesec</p>
+        </div>
+      }
+    </div>
+  }
+</div>

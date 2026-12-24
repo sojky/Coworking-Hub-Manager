@@ -1,0 +1,183 @@
+@if (space.name) {
+  <div class="details-page">
+
+    <header class="details-header">
+      <div class="header-inner">
+        <button class="btn-back" (click)="goBack()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 5l-7 7 7 7"/>
+          </svg>
+          Nazad
+        </button>
+        <div class="header-meta">
+          <span class="badge-city">{{ space.city }}</span>
+          @if (!space.isApproved) {
+            <span class="badge-pending">Na čekanju odobrenja</span>
+          } @else {
+            <span class="badge-approved">Aktivan</span>
+          }
+        </div>
+        <h1 class="space-title">{{ space.name }}</h1>
+        <p class="space-address">
+          <span class="icon-pin">📍</span>
+          {{ space.address }}, {{ space.city }}
+        </p>
+      </div>
+    </header>
+
+    <main class="details-main">
+
+      <section class="gallery-section">
+        @if (hasImages) {
+          <div class="main-image-wrap" (click)="openLightbox()">
+            <img
+              [src]="getImageUrl(activeImage)"
+              [alt]="space.name"
+              class="main-image"
+            />
+            <div class="zoom-hint">🔍 Klikni za uvećanje</div>
+          </div>
+
+          @if (thumbnails.length > 1) {
+            <div class="thumbnails-row">
+              @for (img of thumbnails; track img) {
+                <button
+                  class="thumb-btn"
+                  [class.active]="img === activeImage"
+                  (click)="selectImage(img)"
+                >
+                  <img [src]="getImageUrl(img)" [alt]="img" class="thumb-img" />
+                </button>
+              }
+            </div>
+          }
+        } @else {
+          <div class="main-image-wrap">
+            <div class="image-placeholder">
+              <span class="placeholder-initial">{{ space.name.charAt(0) }}</span>
+              <span class="placeholder-name">{{ space.name }}</span>
+              <span class="placeholder-label">Slika nije dostupna</span>
+            </div>
+          </div>
+        }
+      </section>
+
+      <aside class="info-section">
+
+        <div class="info-card company-card">
+          <div class="info-row">
+            <span class="info-label">🏢 Kompanija</span>
+            <span class="info-value">{{ space.companyName }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">💰 Cena po satu</span>
+            <span class="info-value price">{{ space.pricePerHour | number }} RSD</span>
+          </div>
+        </div>
+
+        @if (managers.length > 0) {
+          <div class="info-card managers-card">
+            <h3 class="card-title">👤 Menadžeri</h3>
+            <div class="managers-list">
+              @for (manager of managers; track manager._id) {
+                <div class="manager-item">
+                  <img [src]="getManagerProfileImage(manager)" [alt]="manager.firstName" class="manager-avatar" />
+                  <div class="manager-info">
+                    <div class="manager-name">{{ manager.firstName }} {{ manager.lastName }}</div>
+                    <div class="manager-phone">📞 {{ manager.phone }}</div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="info-card reactions-card">
+          <div class="reaction like-block">
+            <span class="reaction-icon">👍</span>
+            <span class="reaction-count">{{ space.likes }}</span>
+            <span class="reaction-label">Sviđa mi se</span>
+          </div>
+          <div class="divider-v"></div>
+          <div class="reaction dislike-block">
+            <span class="reaction-icon">👎</span>
+            <span class="reaction-count">{{ space.dislikes }}</span>
+            <span class="reaction-label">Ne sviđa mi se</span>
+          </div>
+        </div>
+
+        <div class="info-card desc-card">
+          <h3 class="card-title">O prostoru</h3>
+          <p class="desc-text">{{ space.description }}</p>
+        </div>
+
+        @if (space.openSpace?.numberOfDesks) {
+          <div class="info-card capacity-card">
+            <h3 class="card-title">Open Space</h3>
+            <div class="desk-visual">
+              <span class="desk-count">{{ space.openSpace.numberOfDesks }}</span>
+              <span class="desk-label">radnih mesta</span>
+            </div>
+          </div>
+        }
+
+      </aside>
+    </main>
+
+    <section class="rooms-section">
+
+      @if (space.offices?.length) {
+        <div class="rooms-block">
+          <h2 class="section-title">🗂 Kancelarije</h2>
+          <div class="rooms-grid">
+            @for (office of space.offices; track office.name) {
+              <div class="room-card office-card">
+                <div class="room-name">{{ office.name }}</div>
+                <div class="room-detail">
+                  <span class="dot"></span>
+                  {{ office.numberOfDesks }} radnih mesta
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (space.conferenceRooms?.length) {
+        <div class="rooms-block">
+          <h2 class="section-title">📽 Konferencijske sale</h2>
+          <div class="rooms-grid">
+            @for (room of space.conferenceRooms; track room.name) {
+              <div class="room-card conf-card">
+                <div class="room-name">{{ room.name }}</div>
+                <div class="room-equipment">{{ room.equipment }}</div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+    </section>
+    <footer class="footer">
+      <span class="logo-mark small">CH</span>
+      <span>© 2026 Coworking Hub</span>
+    </footer>
+  </div>
+}
+
+@if (!space.name) {
+  <div class="loading-state">
+    <div class="spinner"></div>
+    <p>Učitavanje prostora...</p>
+  </div>
+}
+
+@if (lightboxOpen) {
+  <div class="lightbox-overlay" (click)="closeLightbox()">
+    <div class="lightbox-inner" (click)="$event.stopPropagation()">
+      <button class="lightbox-close" (click)="closeLightbox()">✕</button>
+      <img [src]="getImageUrl(activeImage)" [alt]="space.name" class="lightbox-img" />
+    </div>
+  </div>
+}
+

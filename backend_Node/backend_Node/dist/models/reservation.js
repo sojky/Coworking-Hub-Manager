@@ -35,21 +35,21 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 var mongoose_1 = __importStar(require("mongoose"));
 var ReservationSchema = new mongoose_1.Schema({
-    memberId: { type: mongoose_1.Schema.Types.ObjectId, ref: 'User', required: true }, // Referenca na korisnika
-    spaceId: { type: mongoose_1.Schema.Types.ObjectId, ref: 'Space', required: true }, // Referenca na prostor
+    memberId: { type: mongoose_1.Schema.Types.ObjectId, ref: 'User', required: true },
+    spaceId: { type: mongoose_1.Schema.Types.ObjectId, ref: 'Space', required: true },
     elementType: {
         type: String,
         enum: ['openSpace', 'office', 'conferenceRoom'],
         required: true
-    }, // Tip elementa koji se rezerviše
-    elementName: { type: String, required: true }, // Naziv (npr. "Kancelarija A1")
-    from: { type: Date, required: true }, // Početak rezervacije
-    to: { type: Date, required: true }, // Kraj rezervacije
+    },
+    elementName: { type: String, required: true },
+    from: { type: Date, required: true },
+    to: { type: Date, required: true },
     status: {
         type: String,
         enum: ['pending', 'confirmed', 'no_show', 'cancelled'],
         default: 'pending'
-    }, // Status rezervacije
-    createdAt: { type: Date, default: Date.now } // Vreme kreiranja zahteva
+    },
+    createdAt: { type: Date, default: Date.now }
 });
 exports.default = mongoose_1.default.model('Reservation', ReservationSchema, 'rezervacije');

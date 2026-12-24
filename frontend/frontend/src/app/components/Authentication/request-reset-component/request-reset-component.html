@@ -1,0 +1,43 @@
+<div class="reset-container">
+
+  <h2>Resetovanje lozinke</h2>
+
+  <div class="request-form">
+    <label>Korisničko ime ili Email:</label>
+    <input type="text" [(ngModel)]="identifier" placeholder="Unesite vase korisnicko ime ili email"
+           [disabled]="isLoading" />
+
+    <button (click)="requestReset()" [disabled]="isLoading">
+      {{ isLoading ? 'Učitavanje...' : 'Generiši link za reset' }}
+    </button>
+
+    <button (click)="goBack()" type="button" style="background-color: #6c757d;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 18px; height: 18px; margin-right: 6px; display: inline-block; vertical-align: middle;">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+      </svg>
+      <span style="vertical-align: middle;">Nazad</span>
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <div class="message error-message">
+      <span class="icon">✕</span>
+      <p>{{ errorMessage }}</p>
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="message success-message">
+      <span class="icon">✓</span>
+      <p>{{ successMessage }}</p>
+    </div>
+  }
+
+  @if (generatedLink) {
+    <div class="link-display">
+      <p>Vaš privremeni link za resetovanje:</p>
+      <a [routerLink]="generatedLink" class="reset-link">Kliknite ovde za postavljanje nove lozinke</a>
+      <p class="warning">Link ističe za 30 minuta.</p>
+    </div>
+  }
+</div>

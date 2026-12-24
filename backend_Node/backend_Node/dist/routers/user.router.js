@@ -34,4 +34,5 @@ userRouter.route('/update/:id').put(user_controller_1.upload.single('profileImag
 userRouter.route('/updateStatus/:id').put(authMiddleware, function (req, res) { return new user_controller_1.UserController().updateUserStatus(req, res); });
 userRouter.route('/adminUpdate/:id').put(authMiddleware, function (req, res) { return new user_controller_1.UserController().adminUpdateUser(req, res); });
 userRouter.route('/delete/:id').delete(authMiddleware, function (req, res) { return new user_controller_1.UserController().deleteUser(req, res); });
+userRouter.route('/reset-expiry/:token').get(function (req, res) { return new user_controller_1.UserController().getResetExpiry(req, res); });
 exports.default = userRouter;

@@ -1,0 +1,47 @@
+<div class="stats-page">
+
+  <div class="page-header">
+    <h1 class="page-title">Statistika</h1>
+    <p class="page-sub">Pregled popularnosti i prihoda prostora</p>
+  </div>
+
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div><p>Učitavanje podataka...</p>
+  </div>
+
+  <div class="charts-grid" *ngIf="!loading">
+
+    <div class="chart-card chart-wide">
+      <canvas baseChart
+        [data]="popularityData"
+        [options]="popularityOptions"
+        type="bar">
+      </canvas>
+    </div>
+
+    <div class="chart-card chart-wide">
+      <canvas baseChart
+        [data]="revenueData"
+        [options]="revenueOptions"
+        type="bar">
+      </canvas>
+    </div>
+
+    <div class="chart-card">
+      <canvas baseChart
+        [data]="statusData"
+        [options]="statusOptions"
+        type="doughnut">
+      </canvas>
+    </div>
+
+    <div class="chart-card">
+      <canvas baseChart
+        [data]="monthlyData"
+        [options]="monthlyOptions"
+        type="line">
+      </canvas>
+    </div>
+
+  </div>
+</div>

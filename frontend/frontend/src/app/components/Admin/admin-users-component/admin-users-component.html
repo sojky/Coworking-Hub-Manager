@@ -1,0 +1,168 @@
+<div class="admin-page">
+
+  <div class="page-header">
+    <h1 class="page-title">Upravljanje korisnicima</h1>
+    <p class="page-sub">Pregled, ažuriranje i brisanje korisničkih naloga</p>
+  </div>
+
+  <div class="tabs-row">
+    <button class="tab" [class.active]="activeTab==='all'" (click)="activeTab='all'">
+      Svi korisnici <span class="tab-count">{{ users.length }}</span>
+    </button>
+    <button class="tab" [class.active]="activeTab==='pending'" (click)="activeTab='pending'">
+      Na čekanju
+      @if (pending.length > 0) {
+        <span class="tab-count pending">{{ pending.length }}</span>
+      }
+    </button>
+  </div>
+
+  <div class="filters-row">
+    <input class="search-input" [(ngModel)]="searchQuery" placeholder="Pretraži po imenu, email, username..." />
+    <select class="filter-sel" [(ngModel)]="roleFilter">
+      <option value="">Svi tipovi</option>
+      <option value="member">Član</option>
+      <option value="manager">Menadžer</option>
+      <option value="admin">Admin</option>
+    </select>
+  </div>
+
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner"></div><p>Učitavanje...</p>
+    </div>
+  } @else {
+    <div class="table-wrap">
+      @if (filtered.length > 0) {
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Korisnik</th>
+              <th>Email</th>
+              <th>Tip</th>
+              <th>Status</th>
+              <th>Registrovan</th>
+              <th>Akcije</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of filtered; track user._id) {
+              <tr [class.pending-row]="user.status==='pending'">
+                <td>
+                  <div class="user-cell">
+                    <img [src]="profileUrl(user.profileImage)" [alt]="user.username" class="avatar"
+                         (error)="$any($event.target).src='http://localhost:4000/uploads/default.png'" />
+                    <div>
+                      <div class="user-name">{{ user.firstName }} {{ user.lastName }}</div>
+                      <div class="user-username">@{{ user.username }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="email-cell">{{ user.email }}</td>
+                <td><span class="role-chip" [class]="'role-'+user.role">{{ roleLabel(user.role) }}</span></td>
+                <td><span class="status-chip" [class]="'status-'+user.status">{{ statusLabel(user.status) }}</span></td>
+                <td class="date-cell">{{ user.createdAt | date:'dd.MM.yyyy.' }}</td>
+                <td class="actions-cell">
+                  
+                  @if (user.status === 'pending') {
+                    <button class="btn-approve" (click)="approve(user)">✓ Odobri</button>
+                    <button class="btn-reject" (click)="reject(user)">✗ Odbij</button>
+                  } @else {
+                    <button class="btn-icon" title="Izmeni" (click)="startEdit(user)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                      </svg>
+                    </button>
+                    <button class="btn-icon danger" title="Obriši" (click)="confirmDelete(user._id)"
+                            [disabled]="user.role === 'admin'">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
+                        <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
+                      </svg>
+                    </button>
+                  }
+
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <div class="empty-state">
+          <span>👤</span>
+          <p>Nema korisnika za prikaz</p>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (editingUser) {
+  <div class="modal-overlay" (click)="cancelEdit()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Izmena korisnika</h3>
+        <button class="modal-close" (click)="cancelEdit()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-grid">
+          <div class="mfield">
+            <label>Ime</label>
+            <input [(ngModel)]="editData.firstName" />
+          </div>
+          <div class="mfield">
+            <label>Prezime</label>
+            <input [(ngModel)]="editData.lastName" />
+          </div>
+          <div class="mfield">
+            <label>Email</label>
+            <input [(ngModel)]="editData.email" type="email" />
+          </div>
+          <div class="mfield">
+            <label>Telefon</label>
+            <input [(ngModel)]="editData.phone" />
+          </div>
+          <div class="mfield">
+            <label>Tip</label>
+            <select [(ngModel)]="editData.role">
+              <option value="member">Član</option>
+              <option value="manager">Menadžer</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="mfield">
+            <label>Status</label>
+            <select [(ngModel)]="editData.status">
+              <option value="active">Aktivan</option>
+              <option value="pending">Na čekanju</option>
+              <option value="rejected">Odbijen</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-save" (click)="saveEdit()">Sačuvaj</button>
+        <button class="btn-cancel" (click)="cancelEdit()">Otkaži</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (deletingUserId) {
+  <div class="modal-overlay" (click)="cancelDelete()">
+    <div class="modal modal-sm" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Potvrda brisanja</h3>
+        <button class="modal-close" (click)="cancelDelete()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text">Da li ste sigurni da želite da obrišete ovog korisnika?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-delete" (click)="deleteUser()">Obriši</button>
+        <button class="btn-cancel" (click)="cancelDelete()">Otkaži</button>
+      </div>
+    </div>
+  </div>
+}

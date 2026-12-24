@@ -1,0 +1,228 @@
+@if (space.name) {
+  <div class="details-page">
+
+    <header class="details-header">
+      <div class="header-inner">
+        <div class="header-meta">
+          <span class="badge-city">{{ space.city }}</span>
+          @if (space.isApproved) {
+            <span class="badge-approved">Aktivan</span>
+          }
+        </div>
+        <h1 class="space-title">{{ space.name }}</h1>
+        <p class="space-address">📍 {{ space.address }}, {{ space.city }}</p>
+      </div>
+    </header>
+
+    <main class="details-main">
+
+      <section class="gallery-section">
+        @if (hasImages) {
+          <div class="main-image-wrap" (click)="openLightbox()">
+            <img [src]="getImageUrl(activeImage)" [alt]="space.name" class="main-image" />
+            <div class="zoom-hint">🔍 Uvećaj</div>
+          </div>
+          
+          @if (thumbnails.length > 1) {
+            <div class="thumbnails-row">
+              @for (img of thumbnails; track img) {
+                <button class="thumb-btn"
+                  [class.active]="img === activeImage" (click)="selectImage(img)">
+                  <img [src]="getImageUrl(img)" [alt]="img" class="thumb-img" />
+                </button>
+              }
+            </div>
+          }
+        } @else {
+          <div class="main-image-wrap">
+            <div class="image-placeholder">
+              <span class="placeholder-initial">{{ space.name.charAt(0) }}</span>
+              <span class="placeholder-label">Slika nije dostupna</span>
+            </div>
+          </div>
+        }
+      </section>
+
+      <aside class="info-section">
+        <div class="info-card">
+          <div class="info-row">
+            <span class="info-label">🏢 Kompanija</span>
+            <span class="info-value">{{ space.companyName }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">💰 Cena/h</span>
+            <span class="info-value price">{{ space.pricePerHour | number }} RSD</span>
+          </div>
+        </div>
+
+        <div class="info-card reactions-card">
+          <div class="reaction">
+            <span class="reaction-icon">👍</span>
+            <span class="reaction-count like">{{ space.likes }}</span>
+            <span class="reaction-label">Sviđanja</span>
+          </div>
+          <div class="divider-v"></div>
+          <div class="reaction">
+            <span class="reaction-icon">👎</span>
+            <span class="reaction-count dislike">{{ space.dislikes }}</span>
+            <span class="reaction-label">Nesviđanja</span>
+          </div>
+        </div>
+
+        @if (managers.length > 0) {
+          <div class="info-card managers-card">
+            <h3 class="card-title">👤 Menadžeri</h3>
+            <div class="managers-list">
+              @for (manager of managers; track manager._id) {
+                <div class="manager-item">
+                  <img [src]="getManagerProfileImage(manager)" [alt]="manager.firstName" class="manager-avatar" />
+                  <div class="manager-info">
+                    <div class="manager-name">{{ manager.firstName }} {{ manager.lastName }}</div>
+                    <div class="manager-phone">📞 {{ manager.phone }}</div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="info-card desc-card">
+          <h3 class="card-title">O prostoru</h3>
+          <p class="desc-text">{{ space.description }}</p>
+        </div>
+      </aside>
+    </main>
+
+    <section class="map-section">
+      <div class="container-wide">
+        <h2 class="section-title">Lokacija</h2>
+        <div class="map-wrap">
+          <iframe
+            [src]="'https://maps.google.com/maps?q=' + (space.address + ', ' + space.city) + '&output=embed' | trustUrl"
+            class="map-iframe"
+            allowfullscreen
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+      </div>
+    </section>
+
+    <section class="calendar-section">
+      <div class="container-wide">
+        <h2 class="section-title">Raspored i rezervacija</h2>
+        
+        @if (isBanned) {
+          <div class="ban-notice">
+            <div class="ban-icon">⚠️</div>
+            <div class="ban-text">
+              <span class="ban-title">Pristup rezervaciji onemogućen</span>
+              <span class="ban-sub">{{ banMessage }}</span>
+              <span class="ban-hint">Za više informacija obratite se menadžeru prostora.</span>
+            </div>
+          </div>
+        } @else {
+          <app-space-calendar
+            [space]="space"
+            [reservations]="reservations"
+            [selectedType]="selectedType"
+            [memberId]="member?._id ?? ''"
+          />
+        }
+      </div>
+    </section>
+
+    <section class="reviews-section">
+      <div class="container-wide">
+        <h2 class="section-title">Recenzije</h2>
+
+        @if (canReview) {
+          <div class="review-form">
+            <div class="review-type-row">
+              <button
+                class="btn-type"
+                [class.active-like]="newReviewType === 'like'"
+                (click)="newReviewType = 'like'"
+              >
+                👍 Sviđa mi se
+              </button>
+              <button
+                class="btn-type"
+                [class.active-dislike]="newReviewType === 'dislike'"
+                (click)="newReviewType = 'dislike'"
+              >
+                👎 Ne sviđa mi se
+              </button>
+            </div>
+            <textarea
+              class="comment-input"
+              [(ngModel)]="newComment"
+              placeholder="Ostavite komentar (opciono)..."
+              rows="3"
+            ></textarea>
+            <div class="review-form-footer">
+              <span class="review-limit-info">
+                Preostalo recenzija: {{ reviewStatus.confirmedCount - reviewStatus.reviewCount }}
+              </span>
+              <div class="review-msgs">
+                @if (reviewError) { <p class="msg error">{{ reviewError }}</p> }
+                @if (reviewSuccess) { <p class="msg success">{{ reviewSuccess }}</p> }
+              </div>
+              <button class="btn-submit" (click)="submitReview()">Pošalji recenziju</button>
+            </div>
+          </div>
+        }
+
+        @if (!canReview) {
+          <div class="review-blocked">
+            @if (reviewStatus.confirmedCount === 0) {
+              <span>ℹ️ Potrebna je bar jedna potvrđena rezervacija da biste ostavili recenziju.</span>
+            }
+            @if (reviewStatus.confirmedCount > 0 && !reviewStatus.canReview) {
+              <span>✅ Iskoristili ste sve dostupne recenzije za ovaj prostor ({{ reviewStatus.confirmedCount }}/{{ reviewStatus.confirmedCount }}).</span>
+            }
+          </div>
+        }
+
+        <div class="reviews-list">
+          @for (r of reviews; track r._id) {
+            <div class="review-card" [class.my-review]="isMyReview(r)">
+              <div class="review-header">
+                <span class="review-type-icon">{{ r.type === 'like' ? '👍' : '👎' }}</span>
+                <span class="review-username">{{ r.memberUsername }}</span>
+                <span class="review-date">{{ formatDate(r.createdAt) | date:'dd.MM.yyyy. HH:mm' : '+0000' }}</span>
+                @if (isMyReview(r)) {
+                  <span class="my-badge">Moja recenzija</span>
+                }
+              </div>
+              @if (r.comment) {
+                <p class="review-text">{{ r.comment }}</p>
+              }
+            </div>
+          } @empty {
+            <div class="empty-state">
+              <span>💬</span>
+              <p>Još nema recenzija</p>
+            </div>
+          }
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+} @else {
+  <div class="loading-state">
+    <div class="spinner"></div>
+    <p>Učitavanje...</p>
+  </div>
+}
+
+@if (lightboxOpen) {
+  <div class="lightbox-overlay" (click)="closeLightbox()">
+    <div class="lightbox-inner" (click)="$event.stopPropagation()">
+      <button class="lightbox-close" (click)="closeLightbox()">✕</button>
+      <img [src]="getImageUrl(activeImage)" [alt]="space.name" class="lightbox-img" />
+    </div>
+  </div>
+}

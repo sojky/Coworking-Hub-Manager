@@ -1,4 +1,15 @@
 "use strict";
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
@@ -68,6 +79,17 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
         if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
     }
 };
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -78,20 +100,27 @@ var ReservationController = /** @class */ (function () {
     function ReservationController() {
         var _this = this;
         this.createReservation = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
-            var newReservation, err_1;
-            return __generator(this, function (_a) {
-                switch (_a.label) {
+            var _a, _id, data, reservationData, newReservation, err_1;
+            var _b, _c;
+            return __generator(this, function (_d) {
+                switch (_d.label) {
                     case 0:
-                        _a.trys.push([0, 2, , 3]);
-                        newReservation = new reservation_1.default(req.body);
+                        _d.trys.push([0, 2, , 3]);
+                        _a = req.body, _id = _a._id, data = __rest(_a, ["_id"]);
+                        reservationData = __assign(__assign({}, data), { memberId: ((_b = req.user) === null || _b === void 0 ? void 0 : _b.id) || ((_c = req.user) === null || _c === void 0 ? void 0 : _c.userId) || data.memberId, status: data.status || 'pending', createdAt: data.createdAt || new Date() });
+                        newReservation = new reservation_1.default(reservationData);
                         return [4 /*yield*/, newReservation.save()];
                     case 1:
-                        _a.sent();
+                        _d.sent();
                         res.status(201).json(newReservation);
                         return [3 /*break*/, 3];
                     case 2:
-                        err_1 = _a.sent();
-                        res.status(400).json({ error: 'Neuspešna rezervacija', details: err_1 });
+                        err_1 = _d.sent();
+                        console.error('Greška pri čuvanju rezervacije:', err_1);
+                        res.status(400).json({
+                            error: 'Neuspešna rezervacija',
+                            details: err_1.message || err_1
+                        });
                         return [3 /*break*/, 3];
                     case 3: return [2 /*return*/];
                 }
@@ -166,7 +195,6 @@ var ReservationController = /** @class */ (function () {
                         if (diffMin < 10) {
                             return [2 /*return*/, res.status(400).json({ error: 'Termin mora biti počeo pre najmanje 10 minuta.' })];
                         }
-                        // Ažuriraj status rezervacije
                         reservation.status = action;
                         return [4 /*yield*/, reservation.save()];
                     case 3:
@@ -178,14 +206,12 @@ var ReservationController = /** @class */ (function () {
                         return [4 /*yield*/, Promise.resolve().then(function () { return __importStar(require('../models/space')); })];
                     case 5:
                         Space = (_b.sent()).default;
-                        // Kreiraj penalty zapis
                         return [4 /*yield*/, Penalty.create({
                                 memberId: reservation.memberId,
                                 spaceId: reservation.spaceId,
                                 reservationId: reservation._id
                             })];
                     case 6:
-                        // Kreiraj penalty zapis
                         _b.sent();
                         return [4 /*yield*/, Penalty.countDocuments({
                                 memberId: reservation.memberId,
@@ -209,7 +235,6 @@ var ReservationController = /** @class */ (function () {
                                     : "Penal dodat. Trenutno: ".concat(penaltyCount, "/").concat(space.penaltyLimit, ".")
                             })];
                     case 9:
-                        // Ako je confirmed — samo vrati rezultat
                         res.json({ reservation: reservation, banned: false });
                         return [3 /*break*/, 11];
                     case 10:
@@ -312,7 +337,6 @@ var ReservationController = /** @class */ (function () {
                         space = _c.sent();
                         if (!space)
                             return [2 /*return*/, res.status(403).json({ error: 'Nemate pravo da menjate ovu rezervaciju.' })];
-                        // Ne moze se pomerati otkazana ili prosla
                         if (reservation.status === 'cancelled') {
                             return [2 /*return*/, res.status(400).json({ error: 'Otkazana rezervacija ne može biti pomerena.' })];
                         }

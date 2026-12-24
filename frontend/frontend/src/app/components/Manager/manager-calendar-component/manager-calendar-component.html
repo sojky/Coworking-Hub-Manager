@@ -1,0 +1,128 @@
+<div class="mcal-page">
+
+  <div class="page-header">
+    <h1 class="page-title">Kalendar prostora</h1>
+    <p class="page-sub">Pregledajte i pomerajte rezervacije prevlačenjem</p>
+  </div>
+
+  <div class="selectors-row">
+    <div class="selector-field">
+      <label class="selector-label">Prostor</label>
+      <select class="selector-select" [(ngModel)]="selectedSpaceId" (change)="onSpaceChange()">
+        <option value="">— Izaberi prostor —</option>
+        @for (s of spaces; track s._id) {
+          <option [value]="s._id">{{ s.name }} ({{ s.city }})</option>
+        }
+      </select>
+    </div>
+
+    @if (selectedSpaceId) {
+      <div class="selector-field">
+        <label class="selector-label">Element</label>
+        <select class="selector-select" [(ngModel)]="selectedElement" (change)="onElementChange()">
+          <option value="">— Izaberi element —</option>
+          @for (opt of elementOptions; track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    @if (canDragDrop && selectedElement) {
+      <div class="drag-hint">
+        <span class="hint-icon">↕</span> Prevucite rezervaciju da promenite termin
+      </div>
+    }
+
+    @if (selectedElementType === 'openSpace' && selectedElement) {
+      <div class="drag-hint readonly">
+        <span class="hint-icon">👁</span> Open Space — samo pregled, bez pomeranja
+      </div>
+    }
+  </div>
+
+  @if (dropError) { <div class="drop-error">⚠ {{ dropError }}</div> }
+  @if (dropSuccess) { <div class="drop-success">✓ {{ dropSuccess }}</div> }
+
+  @if (selectedElement) {
+    <div class="cal-wrap">
+
+      <div class="week-nav">
+        <button class="nav-btn" (click)="prevWeek()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="week-label">{{ weekLabel() }}</span>
+        <button class="nav-btn" (click)="nextWeek()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <div class="cal-scroll">
+        <div class="cal-grid">
+
+          <div class="cal-corner"></div>
+
+          @for (day of weekDays; track day; let di = $index) {
+            <div class="cal-day-header" [class.today]="isToday(day)">
+              <span class="day-name">{{ DAYS_SR[di] }}</span>
+              <span class="day-date">{{ day.toLocaleDateString('sr-RS', { day: '2-digit', month: '2-digit' }) }}</span>
+            </div>
+          }
+
+          @for (hour of HOURS; track hour) {
+            <div class="cal-hour">{{ formatHour(hour) }}</div>
+
+            @for (day of weekDays; track day; let di = $index) {
+              <div
+                class="cal-cell"
+                [class.occupied]="isCellOccupied(di, hour)"
+                [class.today-col]="isToday(day)"
+                (dragover)="onDragOver($event)"
+                (drop)="onDrop(di, hour)"
+              >
+                @for (ev of getEventsForCell(di, hour); track ev.reservation._id) {
+                  <div
+                    class="cal-event"
+                    [class.draggable]="canDragDrop"
+                    [style.height.px]="ev.durationHours * 52 - 4"
+                    [style.background]="ev.color"
+                    [draggable]="canDragDrop"
+                    (dragstart)="onDragStarted(ev)"
+                    [title]="ev.reservation.elementName + ' | ' + ev.reservation.memberId"
+                  >
+                    <span class="event-name">{{ ev.reservation.elementName }}</span>
+                    <span class="event-time">{{ formatHour(ev.startHour) }}–{{ formatHour(ev.endHour) }}</span>
+                    <span class="event-status" [class]="'st-' + ev.reservation.status">{{ ev.reservation.status }}</span>
+                  </div>
+                }
+              </div>
+            }
+          }
+
+        </div>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#c8522a"></span> Rezervacija</span>
+        <span class="legend-item"><span class="legend-dot free"></span> Slobodno</span>
+        @if (canDragDrop) {
+          <span class="legend-item drag-legend">↕ Prevuci za pomeranje</span>
+        }
+      </div>
+
+    </div>
+  } @else {
+    @if (selectedSpaceId) {
+      <div class="empty-state">
+        <span>📅</span>
+        <p>Izaberite element prostora za prikaz kalendara</p>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <span>🏢</span>
+        <p>Izaberite prostor da biste videli kalendar</p>
+      </div>
+    }
+  }
+
+</div>

@@ -80,7 +80,6 @@ var users_1 = __importDefault(require("../models/users"));
 var bcrypt_1 = __importDefault(require("bcrypt"));
 var crypto = __importStar(require("crypto"));
 var JWT_SECRET = process.env.JWT_SECRET || 'supersecret';
-// Multer konfiguracija za upload slike
 var storage = multer_1.default.diskStorage({
     destination: 'uploads/',
     filename: function (_req, file, cb) {
@@ -97,7 +96,7 @@ exports.upload = (0, multer_1.default)({
         }
         cb(null, true);
     },
-    limits: { fileSize: 2 * 1024 * 1024 } // 2MB max
+    limits: { fileSize: 2 * 1024 * 1024 }
 });
 var UserController = /** @class */ (function () {
     function UserController() {
@@ -279,7 +278,7 @@ var UserController = /** @class */ (function () {
                             return [2 /*return*/, res.status(404).json({ error: 'Korisnik nije pronađen.' })];
                         token = crypto.randomBytes(16).toString('hex');
                         user.resetPasswordToken = token;
-                        user.resetPasswordExpires = new Date(Date.now() + 30 * 60 * 1000); // 30 min
+                        user.resetPasswordExpires = new Date(Date.now() + 30 * 60 * 1000);
                         return [4 /*yield*/, user.save()];
                     case 2:
                         _a.sent();
@@ -442,6 +441,29 @@ var UserController = /** @class */ (function () {
                     case 2:
                         err_8 = _a.sent();
                         res.status(500).json({ error: 'Greska na serveru.' });
+                        return [3 /*break*/, 3];
+                    case 3: return [2 /*return*/];
+                }
+            });
+        }); };
+        this.getResetExpiry = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var token, user, err_9;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        _a.trys.push([0, 2, , 3]);
+                        token = req.params.token;
+                        return [4 /*yield*/, users_1.default.findOne({ resetPasswordToken: token })];
+                    case 1:
+                        user = _a.sent();
+                        if (!user) {
+                            return [2 /*return*/, res.status(404).json({ error: 'Token nije pronađen.' })];
+                        }
+                        res.json({ resetPasswordExpires: user.resetPasswordExpires });
+                        return [3 /*break*/, 3];
+                    case 2:
+                        err_9 = _a.sent();
+                        res.status(500).json({ error: 'Greška na serveru.' });
                         return [3 /*break*/, 3];
                     case 3: return [2 /*return*/];
                 }

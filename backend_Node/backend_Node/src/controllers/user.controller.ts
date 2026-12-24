@@ -8,7 +8,6 @@ import * as crypto from 'crypto';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'supersecret';
 
-// Multer konfiguracija za upload slike
 const storage = multer.diskStorage({
   destination: 'uploads/',
   filename: (_req, file, cb) => {
@@ -26,7 +25,7 @@ export const upload = multer({
     }
     cb(null, true);
   },
-  limits: { fileSize: 2 * 1024 * 1024 } // 2MB max
+  limits: { fileSize: 2 * 1024 * 1024 }
 });
 
 export class UserController {
@@ -42,7 +41,6 @@ register = async (req: express.Request, res: express.Response) => {
       return res.status(400).json({ error: 'Korisničko ime, lozinka i email su obavezni.' });
     }
 
-    // Ako je u pitanju menadžer, proveri podatke o firmi
     if (role === 'manager') {
       if (!companyName || !companyAddress || !maticniBroj || !pib) {
         return res.status(400).json({ error: 'Svi podaci o firmi su obavezni za menadžera.' });
@@ -200,7 +198,7 @@ validateCompany = async (req: express.Request, res: express.Response) => {
 
   const token = crypto.randomBytes(16).toString('hex');
   (user as any).resetPasswordToken = token;
-  user.resetPasswordExpires = new Date(Date.now() + 30 * 60 * 1000); // 30 min
+  user.resetPasswordExpires = new Date(Date.now() + 30 * 60 * 1000);
   await user.save();
 
   res.json({ message: 'Zahtev prihvaćen', resetLink: `/resetPassword/${token}` });
@@ -304,6 +302,21 @@ deleteUser = async (req: express.Request, res: express.Response) => {
     res.json({ message: 'Korisnik obrisan.' });
   } catch (err) {
     res.status(500).json({ error: 'Greska na serveru.' });
+  }
+};
+
+getResetExpiry = async (req: express.Request, res: express.Response) => {
+  try {
+    const { token } = req.params;
+    const user = await User.findOne({ resetPasswordToken: token });
+
+    if (!user) {
+      return res.status(404).json({ error: 'Token nije pronađen.' });
+    }
+
+    res.json({ resetPasswordExpires: user.resetPasswordExpires });
+  } catch (err) {
+    res.status(500).json({ error: 'Greška na serveru.' });
   }
 };
  

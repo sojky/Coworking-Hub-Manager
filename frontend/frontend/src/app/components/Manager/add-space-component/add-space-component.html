@@ -1,0 +1,142 @@
+<div class="add-space-page">
+
+  <div class="page-header">
+    <h1 class="page-title">Novi radni prostor</h1>
+    <p class="page-sub">Popunite formu ili učitajte JSON fajl za brzu konfiguraciju</p>
+  </div>
+
+  <div class="json-card">
+    <div class="json-header">
+      <span class="json-icon">📂</span>
+      <div>
+        <div class="json-title">Brza konfiguracija iz JSON fajla</div>
+        <div class="json-hint">Fajl mora sadržati: name, city, address, description, pricePerHour, penaltyLimit, openSpace, offices, conferenceRooms</div>
+      </div>
+    </div>
+    <label class="json-upload-btn">
+      Izaberi JSON fajl
+      <input type="file" accept=".json" (change)="onJsonFile($event)" hidden />
+    </label>
+    @if (jsonError) {
+      <div class="field-error">{{ jsonError }}</div>
+    }
+  </div>
+
+  <form class="space-form" (ngSubmit)="submit()">
+
+    <div class="form-section">
+      <h2 class="form-section-title">Osnovne informacije</h2>
+      <div class="fields-grid">
+        <div class="field">
+          <label>Naziv prostora *</label>
+          <input [(ngModel)]="name" name="name" placeholder="npr. Coworking Hub Centar" />
+        </div>
+        <div class="field">
+          <label>Grad *</label>
+          <input [(ngModel)]="city" name="city" placeholder="npr. Beograd" />
+        </div>
+        <div class="field field-full">
+          <label>Adresa *</label>
+          <input [(ngModel)]="address" name="address" placeholder="npr. Knez Mihailova 10" />
+        </div>
+        <div class="field field-full">
+          <label>Opis *</label>
+          <textarea [(ngModel)]="description" name="description" rows="3" placeholder="Kratak opis prostora..."></textarea>
+        </div>
+        <div class="field">
+          <label>Cena po satu (RSD) *</label>
+          <input [(ngModel)]="pricePerHour" name="pricePerHour" type="number" min="1" placeholder="npr. 500" />
+        </div>
+        <div class="field">
+          <label>Broj kaznih prekršaja *</label>
+          <input [(ngModel)]="penaltyLimit" name="penaltyLimit" type="number" min="1" placeholder="npr. 3" />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2 class="form-section-title">Otvoreni radni prostor</h2>
+      <div class="fields-grid">
+        <div class="field">
+          <label>Broj radnih stolova *</label>
+          <input [(ngModel)]="openSpaceDesks" name="openSpaceDesks" type="number" min="1" placeholder="npr. 20" />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2 class="form-section-title">Kancelarije <span class="optional">(opciono)</span></h2>
+
+      @if (offices.length > 0) {
+        <div class="item-list">
+          @for (o of offices; track $index; let i = $index) {
+            <div class="item-row">
+              <span class="item-name">{{ o.name }}</span>
+              <span class="item-detail">{{ o.numberOfDesks }} stolova</span>
+              <button type="button" class="item-remove" (click)="removeOffice(i)">✕</button>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="add-row">
+        <input [(ngModel)]="newOfficeName" name="newOfficeName" placeholder="Naziv kancelarije" class="add-input" />
+        <input [(ngModel)]="newOfficeDesks" name="newOfficeDesks" type="number" min="1" placeholder="Broj stolova" class="add-input add-input-sm" />
+        <button type="button" class="btn-add" (click)="addOffice()">+ Dodaj</button>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2 class="form-section-title">Konferencijske sale <span class="optional">(opciono)</span></h2>
+      @if (conferenceRooms.length > 0) {
+        <div class="item-list">
+          @for (r of conferenceRooms; track $index; let i = $index) {
+            <div class="item-row item-row-tall">
+              <div class="item-info">
+                <span class="item-name">{{ r.name }}</span>
+                <span class="item-detail item-equipment">{{ r.equipment || '—' }}</span>
+              </div>
+              <button type="button" class="item-remove" (click)="removeRoom(i)">✕</button>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="add-row add-row-col">
+        <div class="add-row-top">
+          <input [(ngModel)]="newRoomName" name="newRoomName" placeholder="Naziv sale" class="add-input" />
+        </div>
+        <div class="add-row-bottom">
+          <textarea
+            [(ngModel)]="newRoomEquipment"
+            name="newRoomEquipment"
+            placeholder="Oprema sale (max 300 karaktera)"
+            rows="2"
+            class="add-textarea"
+            [class.over-limit]="newRoomEquipment.length > 300"
+          ></textarea>
+          <span class="char-count" [class.over]="equipmentCharsLeft < 0">{{ equipmentCharsLeft }} preostalo</span>
+        </div>
+        <button type="button" class="btn-add" (click)="addRoom()">+ Dodaj salu</button>
+      </div>
+    </div>
+
+    @if (errorMsg) {
+      <div class="msg-error">{{ errorMsg }}</div>
+    }
+    @if (successMsg) {
+      <div class="msg-success">{{ successMsg }}</div>
+    }
+
+    <div class="form-footer">
+      <button type="submit" class="btn-submit" [disabled]="loading">
+        @if (!loading) {
+          <span>Kreiraj prostor</span>
+        } @else {
+          <span>Kreiranje...</span>
+        }
+      </button>
+    </div>
+
+  </form>
+</div>

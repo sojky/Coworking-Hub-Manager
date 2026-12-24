@@ -1,0 +1,214 @@
+<div class="search-page">
+
+  <section class="filter-section">
+    <h2 class="section-title">Pretraga prostora</h2>
+
+    <div class="filter-grid">
+
+      <div class="field-group">
+        <label class="field-label">Naziv prostora</label>
+        <div class="input-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input
+            class="field-input"
+            type="text"
+            [(ngModel)]="searchName"
+            placeholder="Pretraži po nazivu..."
+          />
+        </div>
+      </div>
+
+      <div class="field-group" style="position:relative">
+        <label class="field-label">Grad</label>
+        <div class="dropdown-trigger" (click)="cityDropdownOpen = !cityDropdownOpen">
+          @if (selectedCities.length === 0) {
+            <span class="placeholder-text">Odaberi gradove...</span>
+          } @else {
+            <div class="city-tags">
+              @for (c of selectedCities; track c) {
+                <span class="city-tag">
+                  {{ c }}
+                  <button class="tag-remove" (click)="$event.stopPropagation(); removeCityTag(c)">×</button>
+                </span>
+              }
+            </div>
+          }
+          <svg class="dropdown-arrow" [class.open]="cityDropdownOpen"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+
+        @if (cityDropdownOpen) {
+          <div class="dropdown-menu">
+            @for (city of availableCities; track city) {
+              <label class="dropdown-item" (click)="toggleCity(city)">
+                <span class="checkbox-custom" [class.checked]="isCitySelected(city)">
+                  @if (isCitySelected(city)) {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  }
+                </span>
+                {{ city }}
+              </label>
+            } @empty {
+              <div class="dropdown-empty">Nema dostupnih gradova</div>
+            }
+          </div>
+        }
+      </div>
+
+    </div>
+
+    <div class="checkbox-section">
+      <label class="field-label">Tip prostora</label>
+      <div class="checkbox-row">
+
+        <label class="checkbox-item" [class.disabled]="isTypeDisabled('openSpace')">
+          <input type="checkbox"
+            [checked]="selectedType === 'openSpace'"
+            [disabled]="isTypeDisabled('openSpace')"
+            (change)="selectType('openSpace')" hidden />
+          <span class="checkbox-custom" [class.checked]="selectedType === 'openSpace'">
+            @if (selectedType === 'openSpace') {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            }
+          </span>
+          <span class="checkbox-label">Radni sto (open space)</span>
+        </label>
+
+        <label class="checkbox-item" [class.disabled]="isTypeDisabled('office')">
+          <input type="checkbox"
+            [checked]="selectedType === 'office'"
+            [disabled]="isTypeDisabled('office')"
+            (change)="selectType('office')" hidden />
+          <span class="checkbox-custom" [class.checked]="selectedType === 'office'">
+            @if (selectedType === 'office') {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            }
+          </span>
+          <span class="checkbox-label">Odvojena kancelarija</span>
+          @if (selectedType === 'office') {
+            <div class="office-size-wrap">
+              <div class="office-size-row">
+                <input
+                  type="number"
+                  class="office-size-input"
+                  [(ngModel)]="officeSize"
+                  (ngModelChange)="onOfficeSizeChange()"
+                  min="1"
+                  placeholder="Min. mesta"
+                  (click)="$event.stopPropagation()"
+                />
+                <span class="office-size-hint">osoba</span>
+              </div>
+              @if (officeSizeError) {
+                <span class="error-msg">{{ officeSizeError }}</span>
+              }
+            </div>
+          }
+        </label>
+
+        <label class="checkbox-item" [class.disabled]="isTypeDisabled('conferenceRoom')">
+          <input type="checkbox"
+            [checked]="selectedType === 'conferenceRoom'"
+            [disabled]="isTypeDisabled('conferenceRoom')"
+            (change)="selectType('conferenceRoom')" hidden />
+          <span class="checkbox-custom" [class.checked]="selectedType === 'conferenceRoom'">
+            @if (selectedType === 'conferenceRoom') {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            }
+          </span>
+          <span class="checkbox-label">Konferencijska sala (10–12 osoba)</span>
+        </label>
+
+      </div>
+    </div>
+
+    <div class="filter-footer">
+      <button class="btn-reset" (click)="resetFilters()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        Resetuj filtere
+      </button>
+      <span class="result-count">{{ filteredSpaces.length }} rezultat(a)</span>
+    </div>
+
+  </section>
+
+  <section class="results-section">
+    @if (filteredSpaces.length > 0) {
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th class="sortable" (click)="sortBy('name')">
+                Naziv <span class="sort-icon">{{ sortIcon('name') }}</span>
+              </th>
+              <th class="sortable" (click)="sortBy('city')">
+                Grad <span class="sort-icon">{{ sortIcon('city') }}</span>
+              </th>
+              <th>Adresa</th>
+              <th>Tip prostora</th>
+              <th>Cena/h</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (space of filteredSpaces; track space._id) {
+              <tr>
+                <td class="bold-cell">{{ space.name }}</td>
+                <td>{{ space.city }}</td>
+                <td class="muted-cell">{{ space.address }}</td>
+                <td>
+                  <div class="type-tags">
+                    @if ((space.openSpace?.numberOfDesks ?? 0) > 0) {
+                      <span class="type-tag open">Open space</span>
+                    }
+                    @if ((space.offices?.length ?? 0) > 0) {
+                      <span class="type-tag office">Kancelarija</span>
+                    }
+                    @if ((space.conferenceRooms?.length ?? 0) > 0) {
+                      <span class="type-tag conf">Sala</span>
+                    }
+                  </div>
+                </td>
+                <td class="price-cell">{{ space.pricePerHour | number }} RSD</td>
+                <td>
+                  <button class="btn-details" (click)="goToDetails(space._id)">
+                    Detalji
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <span class="empty-icon">🔍</span>
+        <p>Nema prostora koji odgovaraju pretrazi</p>
+        <button class="btn-reset" (click)="resetFilters()">Resetuj filtere</button>
+      </div>
+    }
+  </section>
+
+</div>
+
+@if (cityDropdownOpen) {
+  <div class="dropdown-overlay" (click)="cityDropdownOpen = false"></div>
+}

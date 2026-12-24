@@ -151,15 +151,12 @@ var SpaceController = /** @class */ (function () {
                         managerId = (_b = req.user) === null || _b === void 0 ? void 0 : _b.id;
                         if (!managerId)
                             return [2 /*return*/, res.status(401).json({ error: 'Nije autorizovan.' })];
-                        // Validacija obaveznih polja
                         if (!name_1 || !city || !address || !description || !pricePerHour || !penaltyLimit) {
                             return [2 /*return*/, res.status(400).json({ error: 'Sva osnovna polja su obavezna.' })];
                         }
-                        // openSpace mora postojati
                         if (!openSpace || typeof openSpace.numberOfDesks !== 'number' || openSpace.numberOfDesks < 1) {
                             return [2 /*return*/, res.status(400).json({ error: 'Otvoreni radni prostor sa brojem stolova je obavezan.' })];
                         }
-                        // Provera jedinstvenih naziva kancelarija
                         if (offices && offices.length > 0) {
                             officeNames = offices.map(function (o) { return o.name; });
                             uniqueOfficeNames = new Set(officeNames);
@@ -167,7 +164,6 @@ var SpaceController = /** @class */ (function () {
                                 return [2 /*return*/, res.status(400).json({ error: 'Nazivi kancelarija moraju biti jedinstveni.' })];
                             }
                         }
-                        // Provera jedinstvenih naziva konferencijskih sala + max 300 karaktera za equipment
                         if (conferenceRooms && conferenceRooms.length > 0) {
                             roomNames = conferenceRooms.map(function (r) { return r.name; });
                             uniqueRoomNames = new Set(roomNames);

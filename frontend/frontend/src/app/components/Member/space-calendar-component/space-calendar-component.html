@@ -1,0 +1,125 @@
+@if (elements.length > 0) {
+  <div class="calendar-wrap"
+       (mouseup)="onCellMouseUp()"
+       (mouseleave)="onCellMouseUp()">
+
+    @if (elements.length > 1) {
+      <div class="element-nav">
+        <button class="nav-btn" (click)="prevElement()" [disabled]="currentElementIndex === 0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="element-info">
+          <span class="element-type-badge">{{ currentElement?.type }}</span>
+          <span class="element-name">{{ currentElement?.name }}</span>
+          <span class="element-counter">{{ currentElementIndex + 1 }} / {{ elements.length }}</span>
+        </div>
+        <button class="nav-btn" (click)="nextElement()" [disabled]="currentElementIndex === elements.length - 1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    } @else {
+      <div class="element-info solo">
+        <span class="element-type-badge">{{ currentElement?.type }}</span>
+        <span class="element-name">{{ currentElement?.name }}</span>
+      </div>
+    }
+
+    <div class="week-nav">
+      <button class="nav-btn" (click)="prevWeek()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span class="week-label">{{ weekLabel() }}</span>
+      <button class="nav-btn" (click)="nextWeek()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <div class="select-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+        <rect x="3" y="4" width="18" height="18" rx="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      Kliknite i prevucite po slobodnim slotovima da odaberete termin
+    </div>
+
+    <div class="calendar-grid-wrap">
+      @if (currentElement) {
+        <div class="calendar-grid">
+
+          <div class="cal-corner"></div>
+
+          @for (day of weekDays; track day; let di = $index) {
+            <div class="cal-day-header" [class.today]="isToday(day)">
+              <span class="day-name">{{ dayLabel(day).split('\n')[0] }}</span>
+              <span class="day-date">{{ dayLabel(day).split('\n')[1] }}</span>
+            </div>
+          }
+
+          @for (h of HOURS; track h) {
+            <div class="cal-hour">{{ formatHour(h) }}</div>
+            @for (day of weekDays; track day; let di = $index) {
+              <div
+                class="cal-cell"
+                [class.reserved]="isReserved(di, h)"
+                [class.past]="isPast(di, h)"
+                [class.selected]="isSelected(di, h)"
+                [class.conflict]="isSelected(di, h) && isReserved(di, h)"
+                [class.selectable]="!isReserved(di, h)"
+                (mousedown)="onCellMouseDown(di, h)"
+                (mouseenter)="onCellMouseEnter(di, h)"
+              >
+                @if (isReserved(di, h)) {
+                  <span class="reserved-dot">●</span>
+                }
+              </div>
+            }
+          }
+
+        </div>
+      }
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot reserved"></span> Zauzeto</span>
+      <span class="legend-item"><span class="legend-dot free"></span> Slobodno</span>
+      <span class="legend-item"><span class="legend-dot selected"></span> Odabrano</span>
+    </div>
+
+    @if (selectionStart && selectionEnd) {
+      <div class="booking-panel">
+        <div class="booking-summary">
+          <div class="booking-info">
+            <span class="booking-date">📅 {{ selectedDateLabel }}</span>
+            <span class="booking-time">🕐 {{ fromHourLabel }} – {{ toHourLabel }}</span>
+            <span class="booking-element-name">📍 {{ currentElement?.name }}</span>
+          </div>
+          <div class="booking-actions">
+            @if (hasSelectionConflict()) {
+              <div class="conflict-warn">Odabrani termin sadrži zauzete slotove</div>
+            }
+            <div class="booking-btns">
+              <button class="btn-clear" (click)="clearSelection()">Otkaži</button>
+              <button class="btn-book" [disabled]="!canBook()" (click)="book()">
+                Rezerviši termin
+              </button>
+            </div>
+          </div>
+        </div>
+        @if (bookingError) {
+          <p class="booking-error">{{ bookingError }}</p>
+        }
+        @if (bookingSuccess) {
+          <p class="booking-success">{{ bookingSuccess }}</p>
+        }
+      </div>
+    }
+
+  </div>
+} @else {
+  <div class="no-elements">
+    <span>📅</span>
+    <p>Nema dostupnih elemenata za prikaz kalendara.</p>
+  </div>
+}

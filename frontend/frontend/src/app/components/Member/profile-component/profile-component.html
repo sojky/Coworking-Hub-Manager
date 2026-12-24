@@ -1,0 +1,168 @@
+<div class="profile-page">
+
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">Lični podaci</h2>
+      @if (!editMode) {
+        <button class="btn-edit" (click)="startEdit()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+          Izmeni
+        </button>
+      }
+    </div>
+
+    <div class="profile-card">
+
+      <div class="avatar-col">
+        <div class="avatar-wrap">
+          <img [src]="previewUrl" [alt]="member.firstName" class="avatar-img"
+               (error)="previewUrl='/default.png'" />
+          @if (editMode) {
+            <label class="avatar-upload-btn" title="Promeni sliku">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
+            </label>
+          }
+        </div>
+        <span class="role-badge">{{ member.role }}</span>
+      </div>
+
+      <div class="data-col">
+
+        @if (!editMode) {
+          <div class="data-grid">
+            <div class="data-row">
+              <span class="data-label">Korisničko ime</span>
+              <span class="data-value locked">{{ member.username }}</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Ime</span>
+              <span class="data-value">{{ member.firstName }}</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Prezime</span>
+              <span class="data-value">{{ member.lastName }}</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Email</span>
+              <span class="data-value">{{ member.email }}</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Telefon</span>
+              <span class="data-value">{{ member.phone }}</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Status</span>
+              <span class="data-value">
+                <span class="status-chip" [class]="'status-' + member.status">{{ member.status }}</span>
+              </span>
+            </div>
+          </div>
+        } @else {
+          <div class="data-grid">
+            <div class="data-row">
+              <span class="data-label">Korisničko ime</span>
+              <span class="data-value locked">{{ member.username }}</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Ime</span>
+              <input class="field-input" [(ngModel)]="editData.firstName" placeholder="Ime" />
+            </div>
+            <div class="data-row">
+              <span class="data-label">Prezime</span>
+              <input class="field-input" [(ngModel)]="editData.lastName" placeholder="Prezime" />
+            </div>
+            <div class="data-row">
+              <span class="data-label">Email</span>
+              <input class="field-input" [(ngModel)]="editData.email" placeholder="Email" type="email" />
+            </div>
+            <div class="data-row">
+              <span class="data-label">Telefon</span>
+              <input class="field-input" [(ngModel)]="editData.phone" placeholder="Telefon" />
+            </div>
+          </div>
+
+          <div class="edit-actions">
+            <button class="btn-save" (click)="saveEdit()">Sačuvaj</button>
+            <button class="btn-cancel" (click)="cancelEdit()">Otkaži</button>
+          </div>
+        }
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">Moje rezervacije</h2>
+      <span class="rez-count">{{ rezervacije.length }} ukupno</span>
+    </div>
+
+    <div class="table-wrap">
+      @if (rezervacije.length > 0) {
+        <table class="rez-table">
+          <thead>
+            <tr>
+              <th (click)="sortBy('spaceName')" class="sortable">
+                Prostor <span class="sort-icon">{{ sortIcon('spaceName') }}</span>
+              </th>
+              <th (click)="sortBy('city')" class="sortable">
+                Grad <span class="sort-icon">{{ sortIcon('city') }}</span>
+              </th>
+              <th>Tip / naziv</th>
+              <th (click)="sortBy('from')" class="sortable">
+                Od <span class="sort-icon">{{ sortIcon('from') }}</span>
+              </th>
+              <th (click)="sortBy('to')" class="sortable">
+                Do <span class="sort-icon">{{ sortIcon('to') }}</span>
+              </th>
+              <th (click)="sortBy('status')" class="sortable">
+                Status <span class="sort-icon">{{ sortIcon('status') }}</span>
+              </th>
+              <th>Akcija</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (rez of sortedRezervacije; track rez._id) {
+              <tr [class.cancelled-row]="rez.status === 'cancelled'">
+                <td class="bold-cell">{{ getSpaceName(rez.spaceId) }}</td>
+                <td>{{ getSpaceCity(rez.spaceId) }}</td>
+                <td>
+                  <span class="type-chip">{{ rez.elementType }}</span>
+                  <span class="element-name">{{ rez.elementName }}</span>
+                </td>
+                <td class="date-cell">{{ formatDate(rez.from) | date:'dd.MM.yyyy. HH:mm' : '+0000' }}</td>
+                <td class="date-cell">{{ formatDate(rez.to) | date:'dd.MM.yyyy. HH:mm' : '+0000' }}</td>
+                <td>
+                  <span class="status-chip" [class]="'status-' + rez.status">
+                    {{ statusLabel(rez.status) }}
+                  </span>
+                </td>
+                <td>
+                  @if (canCancel(rez)) {
+                    <button class="btn-otkaži" (click)="cancelReservation(rez)">Otkaži</button>
+                  } @else if (rez.status !== 'cancelled') {
+                    <span class="no-cancel">—</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <div class="empty-state">
+          <span class="empty-icon">📅</span>
+          <p>Nema rezervacija</p>
+        </div>
+      }
+    </div>
+  </section>
+
+</div>

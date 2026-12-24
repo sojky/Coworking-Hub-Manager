@@ -56,17 +56,14 @@ export class SpaceController{
       const managerId = (req as any).user?.id;
       if (!managerId) return res.status(401).json({ error: 'Nije autorizovan.' });
  
-      // Validacija obaveznih polja
       if (!name || !city || !address || !description || !pricePerHour || !penaltyLimit) {
         return res.status(400).json({ error: 'Sva osnovna polja su obavezna.' });
       }
  
-      // openSpace mora postojati
       if (!openSpace || typeof openSpace.numberOfDesks !== 'number' || openSpace.numberOfDesks < 1) {
         return res.status(400).json({ error: 'Otvoreni radni prostor sa brojem stolova je obavezan.' });
       }
  
-      // Provera jedinstvenih naziva kancelarija
       if (offices && offices.length > 0) {
         const officeNames = offices.map((o: any) => o.name);
         const uniqueOfficeNames = new Set(officeNames);
@@ -75,7 +72,6 @@ export class SpaceController{
         }
       }
  
-      // Provera jedinstvenih naziva konferencijskih sala + max 300 karaktera za equipment
       if (conferenceRooms && conferenceRooms.length > 0) {
         const roomNames = conferenceRooms.map((r: any) => r.name);
         const uniqueRoomNames = new Set(roomNames);

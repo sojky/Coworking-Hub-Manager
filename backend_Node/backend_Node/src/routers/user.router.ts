@@ -70,4 +70,8 @@ userRouter.route('/delete/:id').delete(
     (req, res) => new UserController().deleteUser(req, res)
 );
 
+userRouter.route('/reset-expiry/:token').get(
+     (req, res) => new UserController().getResetExpiry(req,res)
+    );
+
 export default userRouter;

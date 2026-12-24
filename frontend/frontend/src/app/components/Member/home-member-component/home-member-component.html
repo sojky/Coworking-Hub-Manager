@@ -1,0 +1,83 @@
+<div class="layout" [class.sidebar-collapsed]="!sidebarOpen">
+
+  <aside class="sidebar" [class.open]="sidebarOpen">
+
+    <div class="sidebar-header">
+      <div class="logo-mark">CH</div>
+      <span class="logo-text">CoworkingHub</span>
+    </div>
+
+    <nav class="nav-menu">
+      <a class="nav-item" routerLink="profile" routerLinkActive="active">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+        </span>
+        <span class="nav-label">Profil</span>
+      </a>
+
+      <a class="nav-item" routerLink="search" routerLinkActive="active">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+        </span>
+        <span class="nav-label">Pretraga i rezervacija</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="logout-btn" (click)="logout()">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </span>
+        <span class="nav-label">Odjavi se</span>
+      </button>
+    </div>
+
+  </aside>
+
+  <div class="main-area">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="toggle-btn" (click)="toggleSidebar()"
+          [title]="sidebarOpen ? 'Zatvori meni' : 'Otvori meni'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+
+        @if (canGoBack) {
+          <button class="back-btn" (click)="goBack()" title="Nazad">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M19 12H5M12 5l-7 7 7 7"/>
+            </svg>
+            Nazad
+          </button>
+        }
+
+        <span class="topbar-title">Član mreže</span>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <router-outlet />
+    </main>
+
+    <footer class="app-footer">
+      <span class="footer-logo">CH</span>
+      <span class="footer-text">© 2026 Coworking Hub</span>
+    </footer>
+
+  </div>
+</div>

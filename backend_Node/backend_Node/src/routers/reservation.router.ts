@@ -46,13 +46,11 @@ reservationRouter.route('/confirmOrNoShow').put(
     (req, res) => new ReservationController().confirmOrNoShow(req, res)
 );
  
-// Provera bana (koristi member strana pre rezervacije)
 reservationRouter.route('/isBanned/:memberId/:spaceId').get(
     authMiddleware,
     (req, res) => new ReservationController().isMemberBanned(req, res)
 );
  
-// Sve rezervacije menadžerovih prostora
 reservationRouter.route('/getManagerReservations').get(
     authMiddleware,
     (req, res) => new ReservationController().getManagerReservations(req, res)

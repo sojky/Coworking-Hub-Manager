@@ -1,4 +1,3 @@
-// models/penalty.ts
 import mongoose, { Schema } from 'mongoose';
 
 const PenaltySchema = new Schema({
