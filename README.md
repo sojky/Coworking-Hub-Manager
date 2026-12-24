@@ -1,38 +1,40 @@
 # Coworking Hub Manager
 
-Projekat iz predmeta Programiranje internet aplikacija (ETF Beograd): veb aplikacija za pronalaženje i rezervisanje coworking prostora i upravljanje njima.
+Project for the Internet Applications Programming course (ETF Belgrade): a web application for finding, booking and managing coworking spaces.
 
-## Funkcionalnosti
+## Features
 
-Aplikacija ima tri uloge. Novi nalog čeka odobrenje administratora.
+The application has three roles. New accounts wait for administrator approval.
 
-- **Član:** pretraga prostora, detalji i kalendar zauzetosti, rezervacije, ocene i komentari, uređivanje profila.
-- **Menadžer:** dodavanje prostora (open space, kancelarije, sale za sastanke), pregled i potvrda rezervacija, evidentiranje nedolazaka, kalendar, izveštaji.
-- **Administrator:** upravljanje korisnicima, odobravanje prostora, statistika.
+- **Member:** search spaces, view details and availability calendars, make reservations, rate and comment, edit profile.
+- **Manager:** add spaces (open space, offices, conference rooms), review and confirm reservations, record no-shows, use the calendar, generate reports.
+- **Administrator:** manage users, approve spaces, view statistics.
 
-Posle određenog broja nedolazaka (penala), koji se podešava po prostoru, član više ne može da rezerviše taj prostor.
+After a number of no-shows (penalties), set per space, a member can no longer book that space.
 
-## Tehnologije
+The user interface is in Serbian.
 
-| Deo | Tehnologije |
+## Tech stack
+
+| Part | Technologies |
 |---|---|
 | Frontend | Angular 20, Chart.js, jsPDF |
 | Backend | Node.js, Express 5, TypeScript, Mongoose, JWT, bcrypt, Multer |
-| Baza | MongoDB |
+| Database | MongoDB |
 
-## Struktura
+## Structure
 
 ```
 backend_Node/backend_Node/   REST API (port 4000)
-frontend/frontend/           Angular aplikacija
-package.json                 zavisnost za otpremanje slika (Multer)
+frontend/frontend/           Angular application
+package.json                 image upload dependency (Multer)
 ```
 
-## Pokretanje
+## Running it
 
-Potrebni su Node.js (20.19 ili noviji) i MongoDB na `127.0.0.1:27017`.
+Requires Node.js (20.19 or newer) and MongoDB on `127.0.0.1:27017`.
 
-Zavisnosti (iz korena repozitorijuma):
+Install dependencies (from the repository root):
 
 ```bash
 npm install
@@ -48,21 +50,21 @@ npm run build
 npm start
 ```
 
-Frontend (u drugom terminalu):
+Frontend (in a second terminal):
 
 ```bash
 cd frontend/frontend
 npm start
 ```
 
-Aplikacija je na `http://localhost:4200`.
+The application runs at `http://localhost:4200`.
 
-## Baza i prvi administrator
+## Database and the first administrator
 
-Baza se zove `coworkinghub` i na početku je prazna. Kolekcije su `korisnici`, `prostori`, `rezervacije`, `recenzije` i `penali`.
+The database is called `coworkinghub` and starts empty. Its collections are `korisnici` (users), `prostori` (spaces), `rezervacije` (reservations), `recenzije` (reviews) and `penali` (penalties).
 
-Prvog administratora treba dodati ručno: u kolekciji `korisnici` registrovanom nalogu postaviti `role: "admin"` i `status: "active"`. Administrator se prijavljuje na `/loginAdmin`.
+The first administrator has to be set up by hand: register an account, then set `role: "admin"` and `status: "active"` on it in the `korisnici` collection. Administrators log in at `/loginAdmin`.
 
-## Podešavanja
+## Configuration
 
-`JWT_SECRET` se čita iz promenljive okruženja. Ako nije postavljena, koristi se podrazumevana razvojna vrednost, pa je pre bilo kakve javne upotrebe treba postaviti.
+`JWT_SECRET` is read from the environment. If it is not set, a development default is used, so set it before any public deployment.
